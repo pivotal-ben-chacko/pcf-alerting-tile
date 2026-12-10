@@ -9,7 +9,7 @@ import (
 )
 
 func testConfig() *Config {
-	c := &Config{SendResolved: true, ReminderIntervalMinutes: 60, StateFile: "x"}
+	c := &Config{FoundationName: "test", SendResolved: true, ReminderIntervalMinutes: 60, StateFile: "x"}
 	c.applyDefaults()
 	return c
 }
@@ -54,6 +54,23 @@ func TestEvaluateInstances(t *testing.T) {
 	hotMem := healthy("mysql", "m1")
 	hotMem.Vitals.Mem.Percent = "93"
 
+	fullDisk := healthy("mysql", "d1")
+	fullDisk.Vitals.Disk = map[string]DiskVitals{
+		"system":     {Percent: "40", InodePercent: "10"},
+		"ephemeral":  {Percent: "91", InodePercent: "12"},
+		"persistent": {Percent: "97", InodePercent: "30"},
+	}
+
+	noInodes := healthy("blobstore", "i1")
+	noInodes.Vitals.Disk = map[string]DiskVitals{"persistent": {Percent: "50", InodePercent: "99"}}
+
+	swapping := healthy("uaa", "w1")
+	swapping.Vitals.Swap.Percent = "95"
+
+	okDisk := healthy("router", "k1") // at, not over, the thresholds
+	okDisk.Vitals.Disk = map[string]DiskVitals{"system": {Percent: "90", InodePercent: "90"}}
+	okDisk.Vitals.Swap.Percent = "90"
+
 	errand := Instance{JobName: "smoke_tests", ID: "e1", State: "started"} // no VM
 
 	cases := []struct {
@@ -68,6 +85,10 @@ func TestEvaluateInstances(t *testing.T) {
 		{"cpu", hotCPU, TypeCPUPressure},
 		{"at threshold", atThreshold, ""},
 		{"memory", hotMem, TypeMemoryPressure},
+		{"disk space", fullDisk, TypeDiskPressure},
+		{"inodes", noInodes, TypeInodePressure},
+		{"swap", swapping, TypeSwapPressure},
+		{"disk and swap at threshold", okDisk, ""},
 		{"errand without vm", errand, ""},
 	}
 	for _, tc := range cases {
@@ -77,6 +98,11 @@ func TestEvaluateInstances(t *testing.T) {
 				t.Fatalf("got %q, want %q", issueTypes(got), tc.want)
 			}
 		})
+	}
+
+	disk := EvaluateInstances(cfg, "cf", []Instance{fullDisk})[0]
+	if !strings.Contains(disk.Summary, "ephemeral disk at 91%, persistent disk at 97%") || strings.Contains(disk.Summary, "system") {
+		t.Fatalf("disk summary should name exactly the disks over the threshold: %q", disk.Summary)
 	}
 
 	got := EvaluateInstances(cfg, "cf", []Instance{failing})[0]
@@ -187,7 +213,7 @@ func TestAlertLifecycle(t *testing.T) {
 	if len(n.Resolved) != 1 || len(n.New)+len(n.Active) != 0 {
 		t.Fatalf("expected the issue to resolve: %+v", n)
 	}
-	if s := Subject(cfg, n); !strings.HasPrefix(s, "[RESOLVED]") {
+	if s := Subject(cfg, n); !strings.HasPrefix(s, "[Alert] Tanzu test: RESOLVED") {
 		t.Fatalf("subject = %q", s)
 	}
 	state.Commit(n)
@@ -235,7 +261,7 @@ func TestEmailBodyIdentifiesVM(t *testing.T) {
 			t.Errorf("body is missing %q:\n%s", want, body)
 		}
 	}
-	if s := Subject(cfg, n); !strings.Contains(s, "VM is unresponsive") {
+	if s := Subject(cfg, n); !strings.HasPrefix(s, "[Alert] Tanzu prod: VM is unresponsive") {
 		t.Errorf("single-issue subject should carry the summary, got %q", s)
 	}
 }

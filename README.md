@@ -11,6 +11,9 @@ An Ops Manager tile that deploys one small VM which periodically checks the heal
 | The BOSH resurrector is off | The Director reports `{"resurrection": false}` at `/resurrection` (`bosh curl /resurrection`), "Enable VM Resurrector Plugin" is off in the BOSH Director tile, or a BOSH resurrection config has an `enabled: false` rule |
 | CPU pressure | A VM's CPU usage (user + system) exceeds the threshold (default 90%) |
 | Memory pressure | A VM's memory usage exceeds the threshold (default 90%) |
+| Swap pressure | A VM's swap usage exceeds the threshold (default 90%) |
+| Disk pressure | Space used on a VM's system, ephemeral or persistent disk exceeds the threshold (default 90%) |
+| Inode pressure | Inodes used on a VM's system, ephemeral or persistent disk exceed the threshold (default 90%) |
 | The check itself fails | The Director or Ops Manager cannot be reached or rejects the credentials |
 
 Every BOSH deployment on the Director is checked: TAS, other tiles, and on-demand service instances.
@@ -37,7 +40,7 @@ The tile targets `ubuntu-jammy` stemcells; change `tile/Kilnfile.lock` to target
 1. Upload `pcf-alerting-<version>.pivotal` to Ops Manager and add it to the Installation Dashboard.
 2. Configure the tile:
    - **Assign AZs and Networks** – the network must be able to reach the Director (25555, 8443), Ops Manager (443) and the SMTP relay.
-   - **Alert Settings** – foundation name, check interval, thresholds, reminder interval.
+   - **Alert Settings** – foundation name (required; every email subject starts with `[Alert] Tanzu <foundation name>:`), check interval, thresholds, reminder interval.
    - **Email (SMTP)** – relay, sender, recipients, and authentication if the relay needs it.
    - **BOSH Director** and **Ops Manager** – optional overrides, see below.
 3. Apply Changes.
@@ -88,6 +91,6 @@ Notes:
 
 - Alert history lives on the VM's ephemeral disk. If the VM is recreated, issues that are still active are emailed again as new.
 - Each check starts one short "retrieve vm-stats" task per deployment on the Director, so they show up in `bosh tasks --recent`.
-- CPU and memory figures are the instantaneous values the BOSH agent reports. Use "Consecutive checks before a CPU/memory alert" to ignore short spikes.
+- CPU and memory figures are the instantaneous values the BOSH agent reports. Use "Consecutive checks before a resource alert" to ignore short spikes.
 - Jobs are briefly `failing` while a deployment is being updated, so an Apply Changes can produce alerts that resolve by themselves.
 - SMTP authentication uses AUTH PLAIN and requires STARTTLS or implicit TLS.

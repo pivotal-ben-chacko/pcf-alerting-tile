@@ -18,13 +18,27 @@ var typeLabels = map[string]string{
 	TypeResurrectorOff: "Resurrector off",
 	TypeCPUPressure:    "CPU pressure",
 	TypeMemoryPressure: "Memory pressure",
+	TypeSwapPressure:   "Swap pressure",
+	TypeDiskPressure:   "Disk pressure",
+	TypeInodePressure:  "Inode pressure",
 	TypeMonitorError:   "Health check error",
 }
 
+// SubjectPrefix starts every email the monitor sends, so one mail rule
+// matches them all: "[Alert] Tanzu <foundation name>: ".
+func SubjectPrefix(cfg *Config) string {
+	return fmt.Sprintf("[Alert] Tanzu %s: ", cfg.FoundationName)
+}
+
 func Subject(cfg *Config, n *Notification) string {
+	prefix := SubjectPrefix(cfg)
 	active := len(n.New) + len(n.Active)
 	if active == 0 {
-		return fmt.Sprintf("[RESOLVED] %s: all %d issue(s) cleared", cfg.FoundationName, len(n.Resolved))
+		return fmt.Sprintf("%sRESOLVED - all %d issue(s) cleared", prefix, len(n.Resolved))
+	}
+	// Put the single new issue in the subject so it can be triaged from the inbox.
+	if len(n.New) == 1 && len(n.Resolved) == 0 && len(n.Active) == 0 {
+		return prefix + n.New[0].Issue.Summary
 	}
 	var parts []string
 	if len(n.New) > 0 {
@@ -36,15 +50,10 @@ func Subject(cfg *Config, n *Notification) string {
 	if len(n.Active) > 0 {
 		parts = append(parts, fmt.Sprintf("%d ongoing", len(n.Active)))
 	}
-	tag := "[ALERT]"
 	if len(n.New) == 0 && len(n.Resolved) == 0 {
-		tag = "[REMINDER]"
+		return prefix + "REMINDER - " + strings.Join(parts, ", ")
 	}
-	// Put the single new issue in the subject so it can be triaged from the inbox.
-	if len(n.New) == 1 && len(n.Resolved) == 0 && len(n.Active) == 0 {
-		return fmt.Sprintf("%s %s: %s", tag, cfg.FoundationName, n.New[0].Issue.Summary)
-	}
-	return fmt.Sprintf("%s %s: %s", tag, cfg.FoundationName, strings.Join(parts, ", "))
+	return prefix + strings.Join(parts, ", ")
 }
 
 func Body(cfg *Config, n *Notification) string {

@@ -43,6 +43,11 @@ type Process struct {
 	State string `json:"state"`
 }
 
+type DiskVitals struct {
+	Percent      string `json:"percent"`
+	InodePercent string `json:"inode_percent"`
+}
+
 type Vitals struct {
 	CPU struct {
 		Sys  string `json:"sys"`
@@ -53,6 +58,12 @@ type Vitals struct {
 		KB      string `json:"kb"`
 		Percent string `json:"percent"`
 	} `json:"mem"`
+	Swap struct {
+		KB      string `json:"kb"`
+		Percent string `json:"percent"`
+	} `json:"swap"`
+	// Keyed by disk name: system, ephemeral, persistent.
+	Disk map[string]DiskVitals `json:"disk"`
 }
 
 // Name is the "group/guid" form the bosh CLI prints.

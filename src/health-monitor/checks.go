@@ -16,6 +16,9 @@ const (
 	TypeResurrectorOff = "resurrector_off"
 	TypeCPUPressure    = "cpu_pressure"
 	TypeMemoryPressure = "memory_pressure"
+	TypeSwapPressure   = "swap_pressure"
+	TypeDiskPressure   = "disk_pressure"
+	TypeInodePressure  = "inode_pressure"
 	TypeMonitorError   = "monitor_error"
 )
 
@@ -45,7 +48,8 @@ type Issue struct {
 	VMCID      string   `json:"vm_cid,omitempty"`
 	IPs        []string `json:"ips,omitempty"`
 
-	// Sustained issues only alert after pressure_consecutive_checks sightings.
+	// Sustained issues (all resource pressure types) only alert after
+	// pressure_consecutive_checks sightings.
 	Sustained bool `json:"sustained,omitempty"`
 }
 
@@ -244,9 +248,49 @@ func EvaluateInstances(cfg *Config, deployment string, instances []Instance) []I
 			i.Detail = fmt.Sprintf("Memory usage %.1f%% exceeds the %.0f%% threshold.", mem, cfg.MemoryThresholdPercent)
 			issues = append(issues, i)
 		}
+		if swap, ok := parsePercent(inst.Vitals.Swap.Percent); ok && swap > cfg.SwapThresholdPercent {
+			i := base
+			i.Key, i.Type, i.Sustained = keyFor(TypeSwapPressure), TypeSwapPressure, true
+			i.Summary = fmt.Sprintf("Swap pressure: %s in deployment %s is at %.1f%% swap", inst.Name(), deployment, swap)
+			i.Detail = fmt.Sprintf("Swap usage %.1f%% exceeds the %.0f%% threshold.", swap, cfg.SwapThresholdPercent)
+			issues = append(issues, i)
+		}
+		// One issue per VM for space and one for inodes, naming every disk
+		// that is over, so a second disk filling up does not change the key.
+		if over := disksOver(inst.Vitals.Disk, cfg.DiskThresholdPercent, func(d DiskVitals) string { return d.Percent }); len(over) > 0 {
+			i := base
+			i.Key, i.Type, i.Sustained = keyFor(TypeDiskPressure), TypeDiskPressure, true
+			i.Summary = fmt.Sprintf("Disk pressure: %s in deployment %s: %s", inst.Name(), deployment, strings.Join(over, ", "))
+			i.Detail = fmt.Sprintf("Disk space used exceeds the %.0f%% threshold on: %s.", cfg.DiskThresholdPercent, strings.Join(over, ", "))
+			issues = append(issues, i)
+		}
+		if over := disksOver(inst.Vitals.Disk, cfg.InodeThresholdPercent, func(d DiskVitals) string { return d.InodePercent }); len(over) > 0 {
+			i := base
+			i.Key, i.Type, i.Sustained = keyFor(TypeInodePressure), TypeInodePressure, true
+			i.Summary = fmt.Sprintf("Inode pressure: %s in deployment %s: %s", inst.Name(), deployment, strings.Join(over, ", "))
+			i.Detail = fmt.Sprintf("Inodes used exceed the %.0f%% threshold on: %s. A disk with no free inodes cannot create files even if it has free space.", cfg.InodeThresholdPercent, strings.Join(over, ", "))
+			issues = append(issues, i)
+		}
 	}
 
 	return issues
+}
+
+// disksOver lists the disks whose chosen figure exceeds the threshold, as
+// "persistent disk at 95%", in a stable order.
+func disksOver(disks map[string]DiskVitals, threshold float64, figure func(DiskVitals) string) []string {
+	names := make([]string, 0, len(disks))
+	for name := range disks {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var over []string
+	for _, name := range names {
+		if pct, ok := parsePercent(figure(disks[name])); ok && pct > threshold {
+			over = append(over, fmt.Sprintf("%s disk at %.0f%%", name, pct))
+		}
+	}
+	return over
 }
 
 // cpuPercent is user + system time. I/O wait is reported but not counted:

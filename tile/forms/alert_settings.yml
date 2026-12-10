@@ -5,7 +5,7 @@ description: What to check and how often to send email
 property_inputs:
 - reference: ".properties.foundation_name"
   label: Foundation name
-  description: Shown in the subject and body of every alert so recipients know which foundation it is about.
+  description: 'Required. Identifies this foundation in every alert. Email subjects start with "[Alert] Tanzu <foundation name>:".'
 - reference: ".properties.check_interval_seconds"
   label: Check interval (seconds)
   description: How often the foundation is checked. Each check runs one short BOSH task per deployment.
@@ -15,9 +15,18 @@ property_inputs:
 - reference: ".properties.memory_threshold_percent"
   label: Memory threshold (%)
   description: Alert when a VM's memory usage exceeds this percentage.
+- reference: ".properties.swap_threshold_percent"
+  label: Swap threshold (%)
+  description: Alert when a VM's swap usage exceeds this percentage.
+- reference: ".properties.disk_threshold_percent"
+  label: Disk space threshold (%)
+  description: Alert when the space used on a VM's system, ephemeral or persistent disk exceeds this percentage.
+- reference: ".properties.inode_threshold_percent"
+  label: Disk inode threshold (%)
+  description: Alert when the inodes used on a VM's system, ephemeral or persistent disk exceed this percentage.
 - reference: ".properties.pressure_consecutive_checks"
-  label: Consecutive checks before a CPU/memory alert
-  description: A VM must be over a threshold on this many checks in a row before an alert is sent. 1 alerts on the first breach; raise it to ignore short spikes.
+  label: Consecutive checks before a resource alert
+  description: Applies to CPU, memory, swap, disk and inode alerts. A VM must be over a threshold on this many checks in a row before an alert is sent. 1 alerts on the first breach; raise it to ignore short spikes.
 - reference: ".properties.reminder_interval_minutes"
   label: Reminder interval (minutes)
   description: Issues that are still present are re-sent after this long. 0 sends each issue only once.

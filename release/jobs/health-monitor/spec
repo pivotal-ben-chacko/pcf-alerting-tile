@@ -11,8 +11,7 @@ packages:
 
 properties:
   foundation_name:
-    description: Name of this foundation, used in email subjects and bodies
-    default: Cloud Foundry
+    description: Name of this foundation. Email subjects start with "[Alert] Tanzu <foundation_name>:"
   check_interval_seconds:
     description: Seconds between health checks
     default: 300
@@ -22,8 +21,17 @@ properties:
   memory_threshold_percent:
     description: Alert when a VM's memory usage exceeds this percentage
     default: 90
+  swap_threshold_percent:
+    description: Alert when a VM's swap usage exceeds this percentage
+    default: 90
+  disk_threshold_percent:
+    description: Alert when the space used on a VM's system, ephemeral or persistent disk exceeds this percentage
+    default: 90
+  inode_threshold_percent:
+    description: Alert when the inodes used on a VM's system, ephemeral or persistent disk exceed this percentage
+    default: 90
   pressure_consecutive_checks:
-    description: Number of consecutive checks a VM must be over a CPU/memory threshold before alerting
+    description: Number of consecutive checks a VM must be over a resource threshold (CPU, memory, swap, disk, inodes) before alerting
     default: 1
   reminder_interval_minutes:
     description: Re-send issues that are still active after this many minutes (0 disables reminders)

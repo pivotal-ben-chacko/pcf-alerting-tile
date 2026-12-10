@@ -29,7 +29,7 @@ func main() {
 	if *testEmail {
 		now := time.Now()
 		body := fmt.Sprintf("This is a test message from the PCF Alerting tile health monitor for %s.\n", cfg.FoundationName)
-		if err := SendMail(cfg.SMTP, BuildMessage(cfg.SMTP, "[TEST] "+cfg.FoundationName+": alert email test", body, now)); err != nil {
+		if err := SendMail(cfg.SMTP, BuildMessage(cfg.SMTP, SubjectPrefix(cfg)+"TEST - alert email test", body, now)); err != nil {
 			log.Fatalf("FATAL %v", err)
 		}
 		log.Printf("test email sent to %v", cfg.SMTP.Recipients())
@@ -55,8 +55,9 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	log.Printf("health monitor started: foundation=%q director=%s interval=%s cpu>%.0f%% mem>%.0f%% email=%v",
-		cfg.FoundationName, cfg.BOSH.URL, cfg.CheckInterval(), cfg.CPUThresholdPercent, cfg.MemoryThresholdPercent, cfg.EmailOn())
+	log.Printf("health monitor started: foundation=%q director=%s interval=%s cpu>%.0f%% mem>%.0f%% swap>%.0f%% disk>%.0f%% inodes>%.0f%% email=%v",
+		cfg.FoundationName, cfg.BOSH.URL, cfg.CheckInterval(), cfg.CPUThresholdPercent, cfg.MemoryThresholdPercent,
+		cfg.SwapThresholdPercent, cfg.DiskThresholdPercent, cfg.InodeThresholdPercent, cfg.EmailOn())
 
 	for {
 		runOnce(ctx, cfg, checker, state, *dryRun)

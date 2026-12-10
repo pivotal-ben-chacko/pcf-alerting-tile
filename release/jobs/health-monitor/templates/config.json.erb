@@ -33,11 +33,14 @@
   opsman['skip_ssl_validation'] = p('opsman.skip_ssl_validation') ? true : false
 
   JSON.pretty_generate(
-    'foundation_name' => str.call('foundation_name'),
+    'foundation_name' => p('foundation_name').to_s.strip,
     'check_interval_seconds' => p('check_interval_seconds').to_i,
     'pressure_consecutive_checks' => p('pressure_consecutive_checks').to_i,
     'cpu_threshold_percent' => p('cpu_threshold_percent').to_f,
     'memory_threshold_percent' => p('memory_threshold_percent').to_f,
+    'swap_threshold_percent' => p('swap_threshold_percent').to_f,
+    'disk_threshold_percent' => p('disk_threshold_percent').to_f,
+    'inode_threshold_percent' => p('inode_threshold_percent').to_f,
     'reminder_interval_minutes' => p('reminder_interval_minutes').to_i,
     'send_resolved' => p('send_resolved') ? true : false,
     'email_enabled' => p('email_enabled') ? true : false,

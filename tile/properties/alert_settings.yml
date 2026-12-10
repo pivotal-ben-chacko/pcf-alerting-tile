@@ -2,7 +2,6 @@
 - name: foundation_name
   type: string
   configurable: true
-  default: Cloud Foundry
 - name: check_interval_seconds
   type: integer
   configurable: true
@@ -17,6 +16,27 @@
     min: 1
     max: 100
 - name: memory_threshold_percent
+  type: integer
+  configurable: true
+  default: 90
+  constraints:
+    min: 1
+    max: 100
+- name: swap_threshold_percent
+  type: integer
+  configurable: true
+  default: 90
+  constraints:
+    min: 1
+    max: 100
+- name: disk_threshold_percent
+  type: integer
+  configurable: true
+  default: 90
+  constraints:
+    min: 1
+    max: 100
+- name: inode_threshold_percent
   type: integer
   configurable: true
   default: 90

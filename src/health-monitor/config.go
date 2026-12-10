@@ -14,10 +14,13 @@ type Config struct {
 	FoundationName string `json:"foundation_name"`
 
 	CheckIntervalSeconds int `json:"check_interval_seconds"`
-	// A CPU/memory breach must be seen on this many consecutive checks before alerting.
+	// A resource threshold breach must be seen on this many consecutive checks before alerting.
 	PressureConsecutiveChecks int     `json:"pressure_consecutive_checks"`
 	CPUThresholdPercent       float64 `json:"cpu_threshold_percent"`
 	MemoryThresholdPercent    float64 `json:"memory_threshold_percent"`
+	SwapThresholdPercent      float64 `json:"swap_threshold_percent"`
+	DiskThresholdPercent      float64 `json:"disk_threshold_percent"`
+	InodeThresholdPercent     float64 `json:"inode_threshold_percent"`
 	// Re-send still-active issues after this long. 0 disables reminders.
 	ReminderIntervalMinutes int  `json:"reminder_interval_minutes"`
 	SendResolved            bool `json:"send_resolved"`
@@ -107,14 +110,20 @@ func (c *Config) applyDefaults() {
 	if c.MemoryThresholdPercent <= 0 {
 		c.MemoryThresholdPercent = 90
 	}
+	if c.SwapThresholdPercent <= 0 {
+		c.SwapThresholdPercent = 90
+	}
+	if c.DiskThresholdPercent <= 0 {
+		c.DiskThresholdPercent = 90
+	}
+	if c.InodeThresholdPercent <= 0 {
+		c.InodeThresholdPercent = 90
+	}
 	if c.SMTP.Port == 0 {
 		c.SMTP.Port = 25
 	}
 	if c.SMTP.TLSMode == "" {
 		c.SMTP.TLSMode = "starttls"
-	}
-	if c.FoundationName == "" {
-		c.FoundationName = "Cloud Foundry"
 	}
 	c.BOSH.URL = strings.TrimRight(c.BOSH.URL, "/")
 	c.OpsMan.URL = strings.TrimRight(c.OpsMan.URL, "/")
@@ -125,6 +134,9 @@ func (c *Config) applyDefaults() {
 
 func (c *Config) validate() error {
 	var problems []string
+	if strings.TrimSpace(c.FoundationName) == "" {
+		problems = append(problems, "foundation_name is required")
+	}
 	if c.BOSH.URL == "" {
 		problems = append(problems, "bosh.url is required")
 	}

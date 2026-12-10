@@ -56,7 +56,7 @@ func fakeDirector(t *testing.T) (*BOSHClient, *int) {
 		fmt.Fprintf(w, `{"id":42,"state":%q}`, state)
 	}))
 	mux.HandleFunc("/tasks/42/output", authed(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, `{"job_name":"router","id":"r1","index":0,"az":"az1","ips":["10.0.1.5"],"vm_cid":"vm-1","job_state":"running","state":"started","active":true,"processes":[{"name":"gorouter","state":"running"}],"vitals":{"cpu":{"sys":"1.2","user":"3.4","wait":"0.1"},"mem":{"kb":"1024","percent":"37"}}}`)
+		fmt.Fprintln(w, `{"job_name":"router","id":"r1","index":0,"az":"az1","ips":["10.0.1.5"],"vm_cid":"vm-1","job_state":"running","state":"started","active":true,"processes":[{"name":"gorouter","state":"running"}],"vitals":{"cpu":{"sys":"1.2","user":"3.4","wait":"0.1"},"mem":{"kb":"1024","percent":"37"},"swap":{"kb":"0","percent":"4"},"disk":{"system":{"percent":"41","inode_percent":"33"},"persistent":{"percent":"7","inode_percent":"1"}}}}`)
 		fmt.Fprintln(w, `{"job_name":"diego_cell","id":"d1","index":1,"ips":["10.0.1.6"],"vm_cid":"vm-2","job_state":"unresponsive agent","state":"started","processes":[],"vitals":null}`)
 	}))
 	mux.HandleFunc("/resurrection", authed(func(w http.ResponseWriter, r *http.Request) {
@@ -101,7 +101,8 @@ func TestBOSHClient(t *testing.T) {
 		t.Fatalf("got %d instances", len(insts))
 	}
 	r := insts[0]
-	if r.Deployment != "cf" || r.Name() != "router/r1" || r.VMCID != "vm-1" || r.IPs[0] != "10.0.1.5" || r.Vitals.Mem.Percent != "37" || r.Vitals.CPU.User != "3.4" {
+	if r.Deployment != "cf" || r.Name() != "router/r1" || r.VMCID != "vm-1" || r.IPs[0] != "10.0.1.5" || r.Vitals.Mem.Percent != "37" || r.Vitals.CPU.User != "3.4" ||
+		r.Vitals.Swap.Percent != "4" || r.Vitals.Disk["system"].InodePercent != "33" || r.Vitals.Disk["persistent"].Percent != "7" {
 		t.Fatalf("unexpected instance: %+v", r)
 	}
 	if insts[1].JobState != "unresponsive agent" {

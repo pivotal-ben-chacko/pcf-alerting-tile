@@ -166,6 +166,12 @@ func typeRank(t string) int {
 		return 4
 	case TypeMemoryPressure:
 		return 5
+	case TypeDiskPressure:
+		return 6
+	case TypeInodePressure:
+		return 7
+	case TypeSwapPressure:
+		return 8
 	}
 	return 9
 }
