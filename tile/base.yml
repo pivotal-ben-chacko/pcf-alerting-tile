@@ -5,7 +5,7 @@ name: pcf-alerting
 product_version: $( version )
 minimum_version_for_upgrade: "0.0.0"
 metadata_version: "2.5"
-label: PCF Alerting
+label: PCF Alerting 1.0
 description: Periodically checks the health of the foundation's BOSH-managed VMs and sends email alerts when it is unhealthy.
 icon_image: $( icon )
 rank: 1

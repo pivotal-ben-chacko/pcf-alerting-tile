@@ -9,7 +9,6 @@ import (
 	"log"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 )
@@ -73,28 +72,6 @@ func main() {
 	}
 }
 
-// logTransitions writes one line per alert event with everything needed to
-// identify the affected VM.
-func logTransitions(n *Notification) {
-	line := func(event string, t *Tracked) {
-		i := t.Issue
-		log.Printf("ALERT %s type=%s deployment=%q instance=%q index=%q vm_cid=%q ips=%q az=%q first_seen=%s summary=%q detail=%q",
-			event, i.Type, i.Deployment, i.Instance, i.Index, i.VMCID, strings.Join(i.IPs, ","), i.AZ,
-			t.FirstSeen.UTC().Format(time.RFC3339), i.Summary, i.Detail)
-	}
-	for _, t := range n.New {
-		line("NEW", t)
-	}
-	if n.Reminder {
-		for _, t := range n.Active {
-			line("REMINDER", t)
-		}
-	}
-	for _, t := range n.Resolved {
-		line("RESOLVED", t)
-	}
-}
-
 func runOnce(ctx context.Context, cfg *Config, checker *Checker, state *State, dryRun bool) {
 	// A pass must finish before the next one is due.
 	passCtx, cancel := context.WithTimeout(ctx, max(cfg.CheckInterval(), 5*time.Minute))
@@ -112,15 +89,16 @@ func runOnce(ctx context.Context, cfg *Config, checker *Checker, state *State, d
 	for _, i := range res.Issues {
 		log.Printf("  issue: [%s] %s", i.Type, i.Summary)
 	}
+	for _, t := range n.Resolved {
+		log.Printf("  resolved: [%s] %s", t.Issue.Type, t.Issue.Summary)
+	}
 
 	if n.ShouldSend() {
-		// The log is the record of every alert, whether or not email is on.
-		logTransitions(n)
 		subject, body := Subject(cfg, n), Body(cfg, n)
 		if !cfg.EmailOn() {
 			log.Printf("email alerts are disabled; not sending: %s", subject)
 			if !dryRun {
-				// Committed so each transition is logged once, not every pass.
+				// Committed so the alert state advances as if it had been sent.
 				state.Commit(n)
 			}
 		} else if dryRun {

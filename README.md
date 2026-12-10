@@ -71,7 +71,16 @@ tail -f /var/vcap/sys/log/health-monitor/health-monitor.stderr.log
 
 ### Alert log and turning email off
 
-Every alert event is written to `health-monitor.stderr.log` as one line starting with `ALERT NEW`, `ALERT REMINDER` or `ALERT RESOLVED`, with the type, deployment, instance, VM ID, IPs, AZ, summary and detail. This happens whether or not email is enabled.
+Every check writes a short block to `health-monitor.stderr.log`, whether or not email is enabled:
+
+```
+check finished in 1m51s: 8 issue(s) detected, 8 new, 0 ongoing, 0 resolved
+  issue: [unresponsive_vm] VM is unresponsive: router/5dde2580-... in deployment cf-...
+  issue: [memory_pressure] Memory pressure: clock_global/5934d200-... in deployment cf-... is at 95.0% memory
+  resolved: [failing_job] VM has a failing job: ...
+```
+
+Each issue that is still present is listed on every check; an issue is listed once as `resolved` when it clears. VM ID, IP address and AZ are in the email and in `/var/vcap/data/health-monitor/state.json`, not in the log.
 
 Untick **Send email alerts** on the Email (SMTP) form to stop email while keeping the checks and the log. The SMTP fields may then be left blank. Issues that were logged while email was off are not emailed as new when it is switched back on; they are included in the next reminder.
 
