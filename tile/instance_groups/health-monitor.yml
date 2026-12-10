@@ -1,0 +1,33 @@
+---
+name: health-monitor
+resource_label: Health Monitor
+description: Checks foundation health and sends email alerts
+templates:
+- $( job "health-monitor" )
+static_ip: 0
+dynamic_ip: 1
+max_in_flight: 1
+single_az_only: true
+resource_definitions:
+- name: ram
+  type: integer
+  configurable: true
+  default: 1024
+- name: ephemeral_disk
+  type: integer
+  configurable: true
+  default: 4096
+- name: persistent_disk
+  type: integer
+  configurable: false
+  default: 0
+- name: cpu
+  type: integer
+  configurable: true
+  default: 1
+instance_definition:
+  name: instances
+  type: integer
+  configurable: false
+  default: 1
+property_blueprints: []

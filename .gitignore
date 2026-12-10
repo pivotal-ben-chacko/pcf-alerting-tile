@@ -1,0 +1,7 @@
+/build/
+/release/src/health-monitor/health-monitor
+/release/dev_releases/
+/release/.dev_builds/
+/release/.final_builds/
+/release/releases/
+CLAUDE.md

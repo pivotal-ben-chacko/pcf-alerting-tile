@@ -1,0 +1,101 @@
+---
+name: health-monitor
+
+templates:
+  ctl.erb: bin/ctl
+  config.json.erb: config/config.json
+  bosh_ca.pem.erb: config/bosh_ca.pem
+
+packages:
+- health-monitor
+
+properties:
+  foundation_name:
+    description: Name of this foundation, used in email subjects and bodies
+    default: Cloud Foundry
+  check_interval_seconds:
+    description: Seconds between health checks
+    default: 300
+  cpu_threshold_percent:
+    description: Alert when a VM's CPU usage (user + sys) exceeds this percentage
+    default: 90
+  memory_threshold_percent:
+    description: Alert when a VM's memory usage exceeds this percentage
+    default: 90
+  pressure_consecutive_checks:
+    description: Number of consecutive checks a VM must be over a CPU/memory threshold before alerting
+    default: 1
+  reminder_interval_minutes:
+    description: Re-send issues that are still active after this many minutes (0 disables reminders)
+    default: 240
+  email_enabled:
+    description: Send alert emails. When false, alerts are only written to the job's log
+    default: true
+  send_resolved:
+    description: Send an email when a previously reported issue clears
+    default: true
+
+  bosh.url:
+    description: BOSH Director API URL, e.g. https://10.0.0.5:25555
+  bosh.ca_cert:
+    description: PEM CA certificate that signed the BOSH Director and its UAA
+    default: ''
+  bosh.client_id:
+    description: Operator-supplied BOSH UAA client with read access to all deployments (authority bosh.read). Overrides bosh.read_client_id
+    default: ''
+  bosh.client_secret:
+    description: Secret of the operator-supplied BOSH UAA client
+    default: ''
+  bosh.read_client_id:
+    description: Read-only BOSH UAA client created by Ops Manager for the tile (bosh_read_creds)
+    default: ''
+  bosh.read_client_secret:
+    description: Secret of the Ops Manager-created read-only BOSH UAA client
+    default: ''
+
+  opsman.restricted_view_credentials:
+    description: Hash with hostname, port, uaa_client_name and uaa_client_secret of Ops Manager's restricted-view API client. Used when opsman.url is blank
+    default: {}
+  opsman.url:
+    description: Ops Manager URL. Overrides opsman.restricted_view_credentials
+    default: ''
+  opsman.username:
+    description: Ops Manager user (used when no client is given)
+    default: ''
+  opsman.password:
+    description: Ops Manager user password
+    default: ''
+  opsman.client_id:
+    description: Ops Manager UAA client (alternative to username/password)
+    default: ''
+  opsman.client_secret:
+    description: Ops Manager UAA client secret
+    default: ''
+  opsman.skip_ssl_validation:
+    description: Do not verify the Ops Manager TLS certificate
+    default: false
+
+  smtp.host:
+    description: SMTP relay host. Required when email_enabled is true
+    default: ''
+  smtp.port:
+    description: SMTP relay port
+    default: 25
+  smtp.from:
+    description: Sender address of alert emails. Required when email_enabled is true
+    default: ''
+  smtp.to:
+    description: Comma-separated recipient addresses. Required when email_enabled is true
+    default: ''
+  smtp.username:
+    description: SMTP username (blank for an unauthenticated relay)
+    default: ''
+  smtp.password:
+    description: SMTP password
+    default: ''
+  smtp.tls_mode:
+    description: starttls (require STARTTLS), tls (implicit TLS) or none
+    default: starttls
+  smtp.skip_ssl_validation:
+    description: Do not verify the SMTP server TLS certificate
+    default: false

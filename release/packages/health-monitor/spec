@@ -1,0 +1,7 @@
+---
+name: health-monitor
+
+# The binary is cross-compiled for linux/amd64 by scripts/build.sh before
+# `bosh create-release` runs, so nothing is compiled on the BOSH side.
+files:
+- health-monitor/health-monitor

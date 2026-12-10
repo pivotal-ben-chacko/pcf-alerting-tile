@@ -1,0 +1,25 @@
+---
+- name: opsman_url
+  type: string
+  configurable: true
+  optional: true
+- name: opsman_username
+  type: string
+  configurable: true
+  optional: true
+- name: opsman_password
+  type: secret
+  configurable: true
+  optional: true
+- name: opsman_client_id
+  type: string
+  configurable: true
+  optional: true
+- name: opsman_client_secret
+  type: secret
+  configurable: true
+  optional: true
+- name: opsman_skip_ssl_validation
+  type: boolean
+  configurable: true
+  default: false

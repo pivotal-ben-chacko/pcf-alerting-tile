@@ -1,0 +1,6 @@
+---
+name: pcf-alerting
+blobstore:
+  provider: local
+  options:
+    blobstore_path: /tmp/pcf-alerting-blobs

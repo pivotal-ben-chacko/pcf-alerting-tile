@@ -1,0 +1,41 @@
+---
+- name: foundation_name
+  type: string
+  configurable: true
+  default: Cloud Foundry
+- name: check_interval_seconds
+  type: integer
+  configurable: true
+  default: 300
+  constraints:
+    min: 60
+- name: cpu_threshold_percent
+  type: integer
+  configurable: true
+  default: 90
+  constraints:
+    min: 1
+    max: 100
+- name: memory_threshold_percent
+  type: integer
+  configurable: true
+  default: 90
+  constraints:
+    min: 1
+    max: 100
+- name: pressure_consecutive_checks
+  type: integer
+  configurable: true
+  default: 1
+  constraints:
+    min: 1
+- name: reminder_interval_minutes
+  type: integer
+  configurable: true
+  default: 240
+  constraints:
+    min: 0
+- name: send_resolved
+  type: boolean
+  configurable: true
+  default: true

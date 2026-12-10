@@ -1,0 +1,25 @@
+---
+name: alert_settings
+label: Alert Settings
+description: What to check and how often to send email
+property_inputs:
+- reference: ".properties.foundation_name"
+  label: Foundation name
+  description: Shown in the subject and body of every alert so recipients know which foundation it is about.
+- reference: ".properties.check_interval_seconds"
+  label: Check interval (seconds)
+  description: How often the foundation is checked. Each check runs one short BOSH task per deployment.
+- reference: ".properties.cpu_threshold_percent"
+  label: CPU threshold (%)
+  description: Alert when a VM's CPU usage (user + system) exceeds this percentage.
+- reference: ".properties.memory_threshold_percent"
+  label: Memory threshold (%)
+  description: Alert when a VM's memory usage exceeds this percentage.
+- reference: ".properties.pressure_consecutive_checks"
+  label: Consecutive checks before a CPU/memory alert
+  description: A VM must be over a threshold on this many checks in a row before an alert is sent. 1 alerts on the first breach; raise it to ignore short spikes.
+- reference: ".properties.reminder_interval_minutes"
+  label: Reminder interval (minutes)
+  description: Issues that are still present are re-sent after this long. 0 sends each issue only once.
+- reference: ".properties.send_resolved"
+  label: Send an email when an issue clears

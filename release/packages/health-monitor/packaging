@@ -1,0 +1,4 @@
+set -e
+mkdir -p "${BOSH_INSTALL_TARGET}/bin"
+cp health-monitor/health-monitor "${BOSH_INSTALL_TARGET}/bin/health-monitor"
+chmod 0755 "${BOSH_INSTALL_TARGET}/bin/health-monitor"

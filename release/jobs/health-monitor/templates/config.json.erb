@@ -1,0 +1,63 @@
+<%=
+  require 'json'
+
+  # Ops Manager renders blank optional fields as nil.
+  str = lambda { |name| p(name, '').to_s.strip }
+
+  # An operator-supplied BOSH client wins over the one Ops Manager created.
+  bosh_id, bosh_secret = str.call('bosh.client_id'), p('bosh.client_secret', '').to_s
+  if bosh_id.empty?
+    bosh_id, bosh_secret = str.call('bosh.read_client_id'), p('bosh.read_client_secret', '').to_s
+  end
+
+  # Likewise for Ops Manager: explicit settings win over the restricted-view
+  # client that Ops Manager hands to tiles.
+  opsman = {
+    'url' => str.call('opsman.url'),
+    'username' => str.call('opsman.username'),
+    'password' => p('opsman.password', '').to_s,
+    'client_id' => str.call('opsman.client_id'),
+    'client_secret' => p('opsman.client_secret', '').to_s
+  }
+  rv = p('opsman.restricted_view_credentials', {})
+  if opsman['url'].empty? && rv.is_a?(Hash) && !rv['hostname'].to_s.empty?
+    port = rv['port'].to_s.empty? ? '' : ":#{rv['port']}"
+    opsman = {
+      'url' => "https://#{rv['hostname']}#{port}",
+      'username' => '',
+      'password' => '',
+      'client_id' => rv['uaa_client_name'].to_s,
+      'client_secret' => rv['uaa_client_secret'].to_s
+    }
+  end
+  opsman['skip_ssl_validation'] = p('opsman.skip_ssl_validation') ? true : false
+
+  JSON.pretty_generate(
+    'foundation_name' => str.call('foundation_name'),
+    'check_interval_seconds' => p('check_interval_seconds').to_i,
+    'pressure_consecutive_checks' => p('pressure_consecutive_checks').to_i,
+    'cpu_threshold_percent' => p('cpu_threshold_percent').to_f,
+    'memory_threshold_percent' => p('memory_threshold_percent').to_f,
+    'reminder_interval_minutes' => p('reminder_interval_minutes').to_i,
+    'send_resolved' => p('send_resolved') ? true : false,
+    'email_enabled' => p('email_enabled') ? true : false,
+    'state_file' => '/var/vcap/data/health-monitor/state.json',
+    'bosh' => {
+      'url' => str.call('bosh.url'),
+      'ca_cert_file' => '/var/vcap/jobs/health-monitor/config/bosh_ca.pem',
+      'client_id' => bosh_id,
+      'client_secret' => bosh_secret
+    },
+    'opsman' => opsman,
+    'smtp' => {
+      'host' => str.call('smtp.host'),
+      'port' => p('smtp.port').to_i,
+      'from' => str.call('smtp.from'),
+      'to' => str.call('smtp.to'),
+      'username' => str.call('smtp.username'),
+      'password' => p('smtp.password', '').to_s,
+      'tls_mode' => str.call('smtp.tls_mode'),
+      'skip_ssl_validation' => p('smtp.skip_ssl_validation') ? true : false
+    }
+  )
+%>

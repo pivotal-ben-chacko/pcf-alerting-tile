@@ -1,0 +1,20 @@
+---
+name: ops_manager
+label: Ops Manager (optional)
+description: The health monitor reads the "Enable VM Resurrector Plugin" setting of the BOSH Director tile from the Ops Manager API. By default it uses the read-only client Ops Manager provides to tiles. Fill this in to use a different address or credentials.
+property_inputs:
+- reference: ".properties.opsman_url"
+  label: Ops Manager URL
+  description: For example https://opsman.example.com. Required when any credentials are entered below.
+- reference: ".properties.opsman_username"
+  label: Ops Manager username
+  description: A user with at least read-only access. Leave blank when using a client.
+- reference: ".properties.opsman_password"
+  label: Ops Manager password
+- reference: ".properties.opsman_client_id"
+  label: Ops Manager UAA client ID
+  description: Alternative to a username and password.
+- reference: ".properties.opsman_client_secret"
+  label: Ops Manager UAA client secret
+- reference: ".properties.opsman_skip_ssl_validation"
+  label: Skip TLS verification for Ops Manager

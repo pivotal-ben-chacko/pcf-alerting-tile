@@ -1,0 +1,10 @@
+---
+name: bosh_director
+label: BOSH Director (optional)
+description: By default the health monitor uses the read-only BOSH client that Ops Manager creates for this tile. Fill this in only to use a client of your own.
+property_inputs:
+- reference: ".properties.bosh_client_id"
+  label: BOSH UAA client ID
+  description: 'A client in the BOSH Director''s UAA that can read every deployment (authority bosh.read). Create one with: uaac client add pcf-alerting --authorized_grant_types client_credentials --authorities bosh.read --secret <secret>'
+- reference: ".properties.bosh_client_secret"
+  label: BOSH UAA client secret

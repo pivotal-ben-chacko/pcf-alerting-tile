@@ -1,0 +1,61 @@
+---
+# Assembled by `kiln bake` (see scripts/build.sh). The dollar-paren helpers
+# pull in the files under forms/, properties/, instance_groups/ and jobs/.
+name: pcf-alerting
+product_version: $( version )
+minimum_version_for_upgrade: "0.0.0"
+metadata_version: "2.5"
+label: PCF Alerting
+description: Periodically checks the health of the foundation's BOSH-managed VMs and sends email alerts when it is unhealthy.
+icon_image: $( icon )
+rank: 1
+service_broker: false
+
+# Ops Manager creates a read-only BOSH UAA client for this tile, exposed as
+# $self.bosh_read_creds_name / $self.bosh_read_creds_secret.
+bosh_read_creds: true
+
+# From Kilnfile.lock
+stemcell_criteria: $( stemcell )
+
+releases:
+- $( release "pcf-alerting" )
+
+property_blueprints:
+# Alert settings
+- $( property "foundation_name" )
+- $( property "check_interval_seconds" )
+- $( property "cpu_threshold_percent" )
+- $( property "memory_threshold_percent" )
+- $( property "pressure_consecutive_checks" )
+- $( property "reminder_interval_minutes" )
+- $( property "send_resolved" )
+# BOSH Director overrides
+- $( property "bosh_client_id" )
+- $( property "bosh_client_secret" )
+# Ops Manager overrides
+- $( property "opsman_url" )
+- $( property "opsman_username" )
+- $( property "opsman_password" )
+- $( property "opsman_client_id" )
+- $( property "opsman_client_secret" )
+- $( property "opsman_skip_ssl_validation" )
+# SMTP
+- $( property "email_enabled" )
+- $( property "smtp_host" )
+- $( property "smtp_port" )
+- $( property "smtp_from" )
+- $( property "smtp_to" )
+- $( property "smtp_username" )
+- $( property "smtp_password" )
+- $( property "smtp_tls_mode" )
+- $( property "smtp_skip_ssl_validation" )
+
+form_types:
+- $( form "alert_settings" )
+- $( form "smtp" )
+- $( form "bosh_director" )
+- $( form "ops_manager" )
+
+job_types:
+- $( instance_group "health-monitor" )

@@ -1,0 +1,5 @@
+check process health-monitor
+  with pidfile /var/vcap/sys/run/health-monitor/health-monitor.pid
+  start program "/var/vcap/jobs/health-monitor/bin/ctl start"
+  stop program "/var/vcap/jobs/health-monitor/bin/ctl stop"
+  group vcap

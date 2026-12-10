@@ -1,0 +1,29 @@
+---
+name: smtp
+label: Email (SMTP)
+description: Where and how alert emails are sent
+property_inputs:
+- reference: ".properties.email_enabled"
+  label: Send email alerts
+  description: When unticked no email is sent. Health checks keep running and every alert is still written to the log on the Health Monitor VM (/var/vcap/sys/log/health-monitor).
+- reference: ".properties.smtp_host"
+  label: SMTP server host
+  description: Required when email alerts are enabled.
+- reference: ".properties.smtp_port"
+  label: SMTP server port
+- reference: ".properties.smtp_from"
+  label: From address
+  description: Required when email alerts are enabled.
+- reference: ".properties.smtp_to"
+  label: Recipients
+  description: One or more email addresses, separated by commas. Required when email alerts are enabled.
+- reference: ".properties.smtp_username"
+  label: SMTP username
+  description: Leave blank for a relay that does not require authentication.
+- reference: ".properties.smtp_password"
+  label: SMTP password
+- reference: ".properties.smtp_tls_mode"
+  label: Connection security
+  description: Authentication requires STARTTLS or implicit TLS.
+- reference: ".properties.smtp_skip_ssl_validation"
+  label: Skip TLS verification for the SMTP server

@@ -1,0 +1,38 @@
+#!/bin/bash
+
+RUN_DIR=/var/vcap/sys/run/health-monitor
+LOG_DIR=/var/vcap/sys/log/health-monitor
+DATA_DIR=/var/vcap/data/health-monitor
+PIDFILE=${RUN_DIR}/health-monitor.pid
+
+case $1 in
+  start)
+    mkdir -p "${RUN_DIR}" "${LOG_DIR}" "${DATA_DIR}"
+    chown -R vcap:vcap "${RUN_DIR}" "${LOG_DIR}" "${DATA_DIR}"
+
+    echo $$ > "${PIDFILE}"
+    exec chpst -u vcap:vcap \
+      /var/vcap/packages/health-monitor/bin/health-monitor \
+      -config /var/vcap/jobs/health-monitor/config/config.json \
+      >> "${LOG_DIR}/health-monitor.stdout.log" \
+      2>> "${LOG_DIR}/health-monitor.stderr.log"
+    ;;
+
+  stop)
+    if [ -f "${PIDFILE}" ]; then
+      pid=$(cat "${PIDFILE}")
+      kill "${pid}" 2>/dev/null
+      for _ in $(seq 1 20); do
+        kill -0 "${pid}" 2>/dev/null || break
+        sleep 0.5
+      done
+      kill -9 "${pid}" 2>/dev/null
+      rm -f "${PIDFILE}"
+    fi
+    ;;
+
+  *)
+    echo "Usage: ctl {start|stop}"
+    exit 1
+    ;;
+esac

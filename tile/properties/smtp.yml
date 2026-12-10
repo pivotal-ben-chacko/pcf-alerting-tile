@@ -1,0 +1,44 @@
+---
+- name: email_enabled
+  type: boolean
+  configurable: true
+  default: true
+- name: smtp_host
+  type: string
+  configurable: true
+  optional: true
+- name: smtp_port
+  type: port
+  configurable: true
+  default: 25
+- name: smtp_from
+  type: string
+  configurable: true
+  optional: true
+- name: smtp_to
+  type: string
+  configurable: true
+  optional: true
+- name: smtp_username
+  type: string
+  configurable: true
+  optional: true
+- name: smtp_password
+  type: secret
+  configurable: true
+  optional: true
+- name: smtp_tls_mode
+  type: dropdown_select
+  configurable: true
+  default: starttls
+  options:
+  - name: starttls
+    label: STARTTLS (required)
+  - name: tls
+    label: Implicit TLS (SMTPS, usually port 465)
+  - name: none
+    label: None (unencrypted)
+- name: smtp_skip_ssl_validation
+  type: boolean
+  configurable: true
+  default: false

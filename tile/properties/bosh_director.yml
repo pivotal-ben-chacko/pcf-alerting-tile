@@ -1,0 +1,9 @@
+---
+- name: bosh_client_id
+  type: string
+  configurable: true
+  optional: true
+- name: bosh_client_secret
+  type: secret
+  configurable: true
+  optional: true

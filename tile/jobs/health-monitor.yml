@@ -1,0 +1,36 @@
+---
+name: health-monitor
+release: pcf-alerting
+manifest: |
+  foundation_name: (( .properties.foundation_name.value ))
+  check_interval_seconds: (( .properties.check_interval_seconds.value ))
+  cpu_threshold_percent: (( .properties.cpu_threshold_percent.value ))
+  memory_threshold_percent: (( .properties.memory_threshold_percent.value ))
+  pressure_consecutive_checks: (( .properties.pressure_consecutive_checks.value ))
+  reminder_interval_minutes: (( .properties.reminder_interval_minutes.value ))
+  send_resolved: (( .properties.send_resolved.value ))
+  bosh:
+    url: https://(( $director.hostname )):25555
+    ca_cert: (( $director.ca_public_key ))
+    client_id: (( .properties.bosh_client_id.value ))
+    client_secret: (( .properties.bosh_client_secret.value ))
+    read_client_id: (( $self.bosh_read_creds_name ))
+    read_client_secret: (( $self.bosh_read_creds_secret ))
+  opsman:
+    restricted_view_credentials: (( $ops_manager.restricted_view_api_access_credentials ))
+    url: (( .properties.opsman_url.value ))
+    username: (( .properties.opsman_username.value ))
+    password: (( .properties.opsman_password.value ))
+    client_id: (( .properties.opsman_client_id.value ))
+    client_secret: (( .properties.opsman_client_secret.value ))
+    skip_ssl_validation: (( .properties.opsman_skip_ssl_validation.value ))
+  email_enabled: (( .properties.email_enabled.value ))
+  smtp:
+    host: (( .properties.smtp_host.value ))
+    port: (( .properties.smtp_port.value ))
+    from: (( .properties.smtp_from.value ))
+    to: (( .properties.smtp_to.value ))
+    username: (( .properties.smtp_username.value ))
+    password: (( .properties.smtp_password.value ))
+    tls_mode: (( .properties.smtp_tls_mode.value ))
+    skip_ssl_validation: (( .properties.smtp_skip_ssl_validation.value ))
